@@ -12,7 +12,6 @@ confirms it.
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Project layout](#project-layout)
-- [Handing the project to someone else](#handing-the-project-to-someone-else)
 - [Running it locally](#running-it-locally)
 - [Firebase setup](#firebase-setup)
 - [Creating login accounts](#creating-login-accounts)
@@ -22,7 +21,6 @@ confirms it.
 - [Pushing to GitHub](#pushing-to-github)
 - [Testing](#testing)
 - [Screenshots](#screenshots)
-- [Handover checklist](#handover-checklist)
 - [Known limitations](#known-limitations)
 
 ## Features
@@ -102,28 +100,6 @@ firebase.json                        Hosting config with SPA rewrite
 .firebaserc                          deploy target: the monster-reservation project
 .firebaserc.example                  template, if you ever point this at another project
 ```
-
-## Handing the project to someone else
-
-The project can be passed on as a zip (made without `node_modules`, `.angular` and `dist`,
-which are rebuilt on the other machine). The person receiving it needs Node.js 20.19 or
-newer, and a Google account that has been added to the `monster-reservation` Firebase
-project (Firebase console > Project settings > Users and permissions, role Editor or
-Firebase Hosting Admin). Then, on their laptop:
-
-```bash
-unzip flight-info-portal.zip -d flight-info-portal
-cd flight-info-portal
-npm install
-npx firebase-tools login
-npm run deploy
-```
-
-`npx firebase-tools login` opens a browser to sign in to Google. `npm run deploy` builds the
-app and uploads it to `https://monster-reservation.web.app`. Nothing else needs setting up:
-the Firebase config and the deploy target (`.firebaserc`) are included in the project.
-
-To try it locally before deploying, run `npm start` and open http://localhost:4200.
 
 ## Running it locally
 
@@ -389,19 +365,6 @@ stubbed, and the form was submitted to the real flight API from the browser (it 
 | ![Tablet](docs/screenshots/dashboard-tablet.png) | ![Mobile](docs/screenshots/dashboard-mobile.png) |
 
 Swap these for screenshots of your deployed site once it's live.
-
-## Handover checklist
-
-For whoever takes this over:
-
-- [ ] Create or choose a Firebase project and register a web app.
-- [x] Paste its config into `src/environments/firebase.config.ts` (done: monster-reservation).
-- [ ] Enable Email/Password sign-in; consider disabling self sign-up.
-- [ ] Add a demo user under Authentication > Users and share the login privately.
-- [x] Set the project id in `.firebaserc` (done: monster-reservation).
-- [ ] `npm run deploy`, then sign in on the live URL and submit a test flight.
-- [ ] Add any custom domain to Hosting and to Auth's authorised domains.
-- [ ] Decide whether the API token should move behind a proxy (see Security notes).
 
 ## Known limitations
 
