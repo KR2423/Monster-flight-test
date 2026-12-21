@@ -18,7 +18,6 @@ confirms it.
 - [API integration](#api-integration)
 - [Security notes](#security-notes)
 - [Deploying to Firebase Hosting](#deploying-to-firebase-hosting)
-- [Pushing to GitHub](#pushing-to-github)
 - [Testing](#testing)
 - [Screenshots](#screenshots)
 - [Known limitations](#known-limitations)
@@ -303,18 +302,6 @@ for hashed JS/CSS, `no-cache` on `index.html`, and a few basic security headers.
 The build bakes in whatever is in `src/environments/firebase.config.ts`, so that file decides
 which Firebase project the deployed site signs users in against.
 
-## Pushing to GitHub
-
-The repo's remote is called `orgin` and points at
-`https://github.com/KR2423/Monster-flight-test`. After committing, push with:
-
-```bash
-git push -u orgin main
-```
-
-Before committing, run `git status` and check that none of these appear: `node_modules/`,
-`dist/`, `.angular/`, or any service account `*.json` file.
-
 ## Testing
 
 ```bash
@@ -363,8 +350,6 @@ stubbed, and the form was submitted to the real flight API from the browser (it 
 | Tablet | Mobile |
 | ------ | ------ |
 | ![Tablet](docs/screenshots/dashboard-tablet.png) | ![Mobile](docs/screenshots/dashboard-mobile.png) |
-
-Swap these for screenshots of your deployed site once it's live.
 
 ## Known limitations
 
