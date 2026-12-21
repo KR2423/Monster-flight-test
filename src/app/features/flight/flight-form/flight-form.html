@@ -1,0 +1,225 @@
+<section class="card flight-card" aria-labelledby="flight-card-title">
+  @if (status() === 'submitted' && submitted(); as sent) {
+    <div class="confirmation">
+      <div class="confirmation__head">
+        <span class="confirmation__check" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11-11-1.4-1.4z" /></svg>
+        </span>
+        <h2 id="confirmation-title" tabindex="-1">You're all set!</h2>
+        <p class="confirmation__lead" role="status">
+          Your flight information has been successfully submitted.
+        </p>
+        <p class="muted">
+          Thank you for helping us prepare for your arrival. No further action is required.
+        </p>
+      </div>
+
+      <section aria-labelledby="summary-title">
+        <h3 id="summary-title" class="summary__title">Submitted flight details</h3>
+        <dl class="summary">
+          <div>
+            <dt>Airline</dt>
+            <dd>{{ sent.airline }}</dd>
+          </div>
+          <div>
+            <dt>Flight number</dt>
+            <dd>{{ sent.flightNumber }}</dd>
+          </div>
+          <div>
+            <dt>Arrival date</dt>
+            <dd>{{ formatDate(sent.arrivalDate) }}</dd>
+          </div>
+          <div>
+            <dt>Arrival time</dt>
+            <dd>
+              {{ formatTime(sent.arrivalTime) }}
+              <span class="summary__note">(local time at the arrival airport)</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Travelers</dt>
+            <dd>{{ sent.numOfGuests }}</dd>
+          </div>
+          @if (sent.comments) {
+            <div class="summary__wide">
+              <dt>Comments</dt>
+              <dd class="summary__comments">{{ sent.comments }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <div class="actions actions--split">
+        <button class="btn btn--link" type="button" (click)="startOver()">
+          Submit another flight (if needed)
+        </button>
+        <button class="btn btn--primary" type="button" (click)="signOut.emit()">Sign out</button>
+      </div>
+    </div>
+  } @else {
+    <h2 id="flight-card-title" class="flight-card__title">Your arrival details</h2>
+    <p class="flight-card__hint muted">Fields marked <span class="req">*</span> are required.</p>
+
+    @if (error()) {
+      <app-alert tone="error" heading="Your flight information wasn't submitted">
+        {{ error() }}
+      </app-alert>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate [attr.aria-busy]="status() === 'submitting'">
+      <div class="grid">
+        <div class="field">
+          <label for="airline">Airline <span class="req" aria-hidden="true">*</span></label>
+          <input
+            id="airline"
+            type="text"
+            formControlName="airline"
+            (blur)="tidyAirline()"
+            autocomplete="off"
+            placeholder="e.g. American Airlines"
+            required
+            [attr.aria-invalid]="showError('airline')"
+            aria-describedby="airline-error"
+          />
+          @if (showError('airline')) {
+            <p class="field__error" id="airline-error">
+              @if (form.controls.airline.hasError('required')) {
+                Enter the airline name.
+              } @else if (form.controls.airline.hasError('minlength')) {
+                Airline name looks too short.
+              } @else {
+                Keep the airline name under 60 characters.
+              }
+            </p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="flightNumber">Flight number <span class="req" aria-hidden="true">*</span></label>
+          <input
+            id="flightNumber"
+            type="text"
+            formControlName="flightNumber"
+            (blur)="tidyFlightNumber()"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="e.g. AA1234"
+            required
+            [attr.aria-invalid]="showError('flightNumber')"
+            aria-describedby="flightNumber-help flightNumber-error"
+          />
+          @if (showError('flightNumber')) {
+            <p class="field__error" id="flightNumber-error">
+              @if (form.controls.flightNumber.hasError('required')) {
+                Enter the flight number.
+              } @else {
+                Use the airline code followed by the number, like AA1234 or 6E2045.
+              }
+            </p>
+          } @else {
+            <p class="field__help" id="flightNumber-help">As shown on your ticket or booking.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="arrivalDate">Arrival date <span class="req" aria-hidden="true">*</span></label>
+          <input
+            id="arrivalDate"
+            type="date"
+            formControlName="arrivalDate"
+            [min]="minDate"
+            required
+            [attr.aria-invalid]="showError('arrivalDate')"
+            aria-describedby="arrivalDate-help arrivalDate-error"
+          />
+          @if (showError('arrivalDate')) {
+            <p class="field__error" id="arrivalDate-error">
+              @if (form.controls.arrivalDate.hasError('required')) {
+                Choose the arrival date.
+              } @else if (form.controls.arrivalDate.hasError('pastDate')) {
+                That date has already passed.
+              } @else {
+                That isn't a valid date.
+              }
+            </p>
+          } @else {
+            <p class="field__help" id="arrivalDate-help">The date you land, at the arrival airport.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="arrivalTime">Arrival time <span class="req" aria-hidden="true">*</span></label>
+          <input
+            id="arrivalTime"
+            type="time"
+            formControlName="arrivalTime"
+            required
+            [attr.aria-invalid]="showError('arrivalTime')"
+            aria-describedby="arrivalTime-help arrivalTime-error"
+          />
+          @if (showError('arrivalTime')) {
+            <p class="field__error" id="arrivalTime-error">Choose the arrival time.</p>
+          } @else {
+            <p class="field__help" id="arrivalTime-help">Local time at the arrival airport.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="numOfGuests">Number of travelers <span class="req" aria-hidden="true">*</span></label>
+          <input
+            id="numOfGuests"
+            type="number"
+            inputmode="numeric"
+            formControlName="numOfGuests"
+            [min]="guestLimits.min"
+            [max]="guestLimits.max"
+            step="1"
+            required
+            [attr.aria-invalid]="showError('numOfGuests')"
+            aria-describedby="numOfGuests-help numOfGuests-error"
+          />
+          @if (showError('numOfGuests')) {
+            <p class="field__error" id="numOfGuests-error">
+              @if (form.controls.numOfGuests.hasError('required')) {
+                Enter how many people are traveling, including you.
+              } @else if (form.controls.numOfGuests.hasError('wholeNumber')) {
+                Use a whole number.
+              } @else {
+                Enter a number between {{ guestLimits.min }} and {{ guestLimits.max }}.
+              }
+            </p>
+          } @else {
+            <p class="field__help" id="numOfGuests-help">You and your travel companions.</p>
+          }
+        </div>
+
+        <div class="field field--full">
+          <label for="comments">Comments <span class="optional">(optional)</span></label>
+          <textarea
+            id="comments"
+            formControlName="comments"
+            rows="4"
+            [attr.maxlength]="commentsMax"
+            placeholder="Anything we should know: extra luggage, accessibility needs, a phone number we can reach you on."
+            aria-describedby="comments-count"
+          ></textarea>
+          <p class="field__help field__help--end" id="comments-count">
+            {{ form.controls.comments.value.length }} / {{ commentsMax }}
+          </p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--primary" type="submit" [disabled]="status() === 'submitting'">
+          @if (status() === 'submitting') {
+            <span class="spinner" aria-hidden="true"></span>
+            Submitting&hellip;
+          } @else {
+            Submit flight information
+          }
+        </button>
+      </div>
+    </form>
+  }
+</section>

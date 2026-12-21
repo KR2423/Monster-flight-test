@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="topbar__brand">
+      <app-brand-mark />
+      <span>Flight Information Portal</span>
+    </div>
+
+    <div class="topbar__account">
+      <span class="topbar__email" [title]="email()">{{ email() }}</span>
+      <button class="btn btn--ghost btn--sm" type="button" (click)="signOut()" [disabled]="signingOut()">
+        Sign out
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page__intro">
+    <h1>Flight Information</h1>
+    <p class="muted">
+      Enter your flight information so we can prepare for the arrival of you and your travel
+      companions. Please double-check the flight number and arrival time before you submit.
+    </p>
+  </div>
+
+  <app-flight-form (signOut)="signOut()" />
+</main>

@@ -1,0 +1,79 @@
+<main class="login">
+  <section class="card login__card" aria-labelledby="login-title">
+    <header class="login__header">
+      <app-brand-mark />
+      <h1 id="login-title">Flight Information Portal</h1>
+      <p class="muted">Sign in to enter your flight information.</p>
+    </header>
+
+    @if (!configured) {
+      <app-alert tone="info" heading="Firebase isn't set up yet">
+        Add your project's web config to <code>src/environments/firebase.config.ts</code> and
+        restart the dev server. The README walks through it.
+      </app-alert>
+    }
+
+    @if (error()) {
+      <app-alert tone="error">{{ error() }}</app-alert>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="signIn()" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="you@company.com"
+          [attr.aria-invalid]="showError('email')"
+          aria-describedby="email-error"
+        />
+        @if (showError('email')) {
+          <p class="field__error" id="email-error">
+            {{ form.controls.email.hasError('required') ? 'Enter your email address.' : 'Enter a valid email address.' }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password">
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            [attr.aria-invalid]="showError('password')"
+            aria-describedby="password-error"
+          />
+          <button
+            type="button"
+            class="password__toggle"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-pressed]="showPassword()"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (showError('password')) {
+          <p class="field__error" id="password-error">Enter your password.</p>
+        }
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit" [disabled]="signingIn() || !configured">
+        @if (signingIn()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Signing in&hellip;
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+
+    <p class="login__footnote muted">
+      Use the email and password you were given. Having trouble signing in? Contact guest
+      support.
+    </p>
+  </section>
+</main>
